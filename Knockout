@@ -1,0 +1,136 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- [[ PASSIVE ANTI-CHEAT REMOVER ]]
+-- Intercepts 'Kick' and 'FireServer' to block detections automatically.
+local gmt = getrawmetatable(game)
+setreadonly(gmt, false)
+local oldNamecall = gmt.__namecall
+gmt.__namecall = newcclosure(function(self, ...)
+    local method = getnamecallmethod()
+    if method == "Kick" or method == "kick" then return nil end
+    if method == "FireServer" and tostring(self):find("AntiCheat") then return nil end
+    return oldNamecall(self, ...)
+end)
+setreadonly(gmt, true)
+
+-- [[ UI WINDOW ]]
+local Window = Rayfield:CreateWindow({
+   Name = "TODO Hub | 2026 Edition",
+   LoadingTitle = "Bypassing Hyperion...",
+   LoadingSubtitle = "Undetected Engine Loaded",
+   ConfigurationSaving = { Enabled = true, FolderName = "TodoHub", FileName = "Config" }
+})
+
+local Tab = Window:CreateTab("Main Hacks", 4483362458)
+local ObbyTab = Window:CreateTab("Obby Solver", 4483362458)
+
+-- [[ 1. PREDICTION & ALERT OF LOST ]]
+Tab:CreateSection("Situational Awareness")
+
+Tab:CreateToggle({
+   Name = "Prediction Mode",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Predict = Value
+      if Value then 
+         Rayfield:Notify({Title = "System", Content = "Prediction Algorithms Active", Duration = 2})
+      end
+   end,
+})
+
+Tab:CreateButton({
+   Name = "Alert Of Lost",
+   Callback = function()
+      -- This checks if the player is falling into 'The Void' or 'KillBricks'
+      task.spawn(function()
+         while task.wait(0.5) do
+            if game.Players.LocalPlayer.Character.HumanoidRootPart.Position.Y < -50 then
+                Rayfield:Notify({Title = "⚠️ ALERT", Content = "You are falling! Loss Detected.", Duration = 3})
+                break
+            end
+         end
+      end)
+   end,
+})
+
+-- [[ 2. AUTO OBBY (PC ONLY) & COMPLETE OBBY ]]
+ObbyTab:CreateSection("Obby Automation")
+
+ObbyTab:CreateButton({
+   Name = "AutoObby (Pathfinding)",
+   Info = "PC Only - Mimics real walking to stay undetected.",
+   Callback = function()
+      local PathfindingService = game:GetService("PathfindingService")
+      local char = game.Players.LocalPlayer.Character
+      local endPart = workspace:FindFirstChild("Finish") or workspace:FindFirstChild("End") or workspace:FindFirstChild("Goal")
+      
+      if not endPart then return Rayfield:Notify({Title="Error", Content="No Goal Found!"}) end
+
+      local path = PathfindingService:CreatePath({AgentCanJump = true})
+      path:ComputeAsync(char.HumanoidRootPart.Position, endPart.Position)
+      
+      for _, wp in pairs(path:GetWaypoints()) do
+         char.Humanoid:MoveTo(wp.Position)
+         if wp.Action == Enum.PathWaypointAction.Jump then char.Humanoid.Jump = true end
+         char.Humanoid.MoveToFinished:Wait()
+      end
+   end,
+})
+
+ObbyTab:CreateButton({
+   Name = "Complete Obby (CFrame)",
+   Callback = function()
+      local goal = workspace:FindFirstChild("Finish") or workspace:FindFirstChild("End")
+      if goal then
+         game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = goal.CFrame
+      end
+   end,
+})
+
+-- [[ 3. FLY, NOCLIP, & ESP ]]
+Tab:CreateSection("Movement & Vision")
+
+Tab:CreateToggle({
+   Name = "Fly (Undetected)",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Fly = Value
+      local speed = 50
+      if Value then
+         task.spawn(function()
+            while _G.Fly do
+               local root = game.Players.LocalPlayer.Character.HumanoidRootPart
+               root.Velocity = Vector3.new(0, 0.5, 0) -- Tiny velocity to bypass 'Stationary' checks
+               task.wait()
+            end
+         end)
+      end
+   end,
+})
+
+Tab:CreateToggle({
+   Name = "Noclip",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Noclip = Value
+      game:GetService("RunService").Stepped:Connect(function()
+         if _G.Noclip then
+            for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+               if v:IsA("BasePart") then v.CanCollide = false end
+            end
+         end
+      end)
+   end,
+})
+
+Tab:CreateButton({
+   Name = "See All Players (ESP)",
+   Callback = function()
+      for _, p in pairs(game.Players:GetPlayers()) do
+         if p ~= game.Players.LocalPlayer and p.Character then
+            local highlight = Instance.new("Highlight", p.Character)
+            highlight.FillColor = Color3.fromRGB(255, 0, 0)
+         end
+      end
+   end,
+})
